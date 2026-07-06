@@ -13,7 +13,7 @@ from AppKit import (
 )
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL_NAME = "qwen2.5vl:7b"
+MODEL_NAME = "moondream"
 
 
 def take_screenshot() -> str:
@@ -32,7 +32,7 @@ def ask_model(question: str, image_b64: str) -> str:
             "images": [image_b64],
             "stream": False,
         },
-        timeout=120,
+        timeout=300,
     )
     response.raise_for_status()
     return response.json()["response"]
@@ -63,10 +63,16 @@ class ScreenAgent(rumps.App):
             image_b64 = take_screenshot()
             answer = ask_model(response.text.strip(), image_b64)
         except Exception as e:
+            NSApp.setActivationPolicy_(NSApplicationActivationPolicyRegular)
+            NSApplication.sharedApplication().activateIgnoringOtherApps_(True)
             rumps.alert(title="Ошибка", message=str(e))
+            NSApp.setActivationPolicy_(NSApplicationActivationPolicyAccessory)
             return
 
+        NSApp.setActivationPolicy_(NSApplicationActivationPolicyRegular)
+        NSApplication.sharedApplication().activateIgnoringOtherApps_(True)
         rumps.alert(title="Ответ", message=answer)
+        NSApp.setActivationPolicy_(NSApplicationActivationPolicyAccessory)
 
 
 if __name__ == "__main__":
